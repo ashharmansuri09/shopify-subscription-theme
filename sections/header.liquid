@@ -1,0 +1,674 @@
+<style>
+    .header-custom {
+        background-color: #fff;
+        width: 100%;
+    }
+
+    .header-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px 0;
+    }
+
+    .logo {
+        flex: 0 0 150px;
+    }
+    .logo img {
+        height: auto;
+    }
+
+    .logo a {
+        font-size: 28px;
+        font-weight: 700;
+        color: #2c3e50;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+    }
+
+    .logo-icon {
+        margin-right: 8px;
+        color: #3498db;
+    }
+  
+    /* Navigation */
+    nav {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+    }
+
+    .nav-menu {
+        display: flex;
+        list-style: none;
+        gap: 30px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .nav-item {
+        position: relative;
+    }
+
+    .nav-link {
+        color: #2c3e50;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 16px;
+        padding: 10px 0;
+        display: flex;
+        align-items: center;
+        transition: color 0.3s;
+        cursor: pointer;
+    }
+
+    .nav-link:hover {
+        color: #3498db;
+    }
+
+    .nav-link .arrow-icon {
+        margin-left: 5px;
+        font-size: 12px;
+        transition: transform 0.3s ease;
+        display: inline-block;
+    }
+
+    /* Rotate arrow when dropdown is active */
+    .nav-item.active .nav-link .arrow-icon {
+        transform: rotate(180deg);
+    }
+
+    /* Header Actions */
+    .header-actions {
+        flex: 0 0 150px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 20px;
+    }
+
+    .action-btn {
+        background: none;
+        border: none;
+        font-size: 18px;
+        color: #2c3e50;
+        cursor: pointer;
+        transition: color 0.3s;
+        position: relative;
+    }
+
+    .action-btn:hover {
+        color: #3498db;
+    }
+
+    .cart-count {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background-color: #e74c3c;
+        color: white;
+        font-size: 12px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Dropdown Menu */
+    .dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        background: white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        min-width: 200px;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px);
+        transition: all 0.3s ease;
+        z-index: 1000;
+        padding: 10px 0;
+        margin-top: 10px;
+        pointer-events: none;
+    }
+
+    .nav-item.active .dropdown {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+    }
+
+    .dropdown-item {
+        display: block;
+        padding: 10px 20px;
+        color: #2c3e50;
+        text-decoration: none;
+        transition: background 0.3s;
+    }
+
+    .dropdown-item:hover {
+        background-color: #f8f9fa;
+        color: #3498db;
+    }
+
+    /* Mega Menu */
+    .mega-menu {
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%) translateY(10px);
+        width: 90vw;
+        max-width: 1000px;
+        background: white;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        border-radius: 12px;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        z-index: 1000;
+        padding: 30px;
+        margin-top: 10px;
+        pointer-events: none;
+    }
+
+    .nav-item.active .mega-menu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(0);
+        pointer-events: auto;
+    }
+
+    .mega-menu-content {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 30px;
+    }
+
+    .mega-column h3 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #2c3e50;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #3498db;
+    }
+
+    .mega-links {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .mega-links li {
+        margin-bottom: 10px;
+    }
+
+    .mega-links a {
+        color: #7f8c8d;
+        text-decoration: none;
+        font-size: 14px;
+        transition: all 0.3s;
+        display: block;
+        padding: 5px 0;
+    }
+
+    .mega-links a:hover {
+        color: #3498db;
+        padding-left: 5px;
+    }
+
+    .mega-menu-banner {
+        grid-column: span 1;
+        background: linear-gradient(135deg, #3498db, #2c3e50);
+        border-radius: 8px;
+        padding: 20px;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .mega-menu-banner h3 {
+        color: white;
+        border-bottom: none;
+        margin-bottom: 10px;
+    }
+
+    .mega-menu-banner p {
+        font-size: 14px;
+        margin-bottom: 15px;
+    }
+
+    .banner-btn {
+        background: white;
+        color: #3498db;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.3s;
+        align-self: flex-start;
+    }
+
+    .banner-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    /* Mobile Toggle */
+    .mobile-toggle {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: #2c3e50;
+        cursor: pointer;
+    }
+
+    /* Mobile Overlay */
+    .mobile-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 998;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s;
+    }
+
+    .mobile-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+    a.nav-link svg {
+        width: 16px;
+        margin-left: 5px;
+        margin-top: 5px;
+    }
+    /* Responsive Styles */
+    @media (max-width: 992px) {
+        .mega-menu-content {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .mega-menu-banner {
+            grid-column: span 2;
+        }
+    }
+
+    @media (max-width: 768px) {
+
+
+        .header-container {
+            padding: 12px 0;
+        }
+
+        .logo {
+            flex: 0 0 auto;
+        }
+
+        .logo a {
+            font-size: 24px;
+        }
+
+        nav {
+            position: fixed;
+            top: 70px;
+            left: -100%;
+            width: 80%;
+            max-width: 320px;
+            height: 100vh ;
+            background: white;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 0;
+            transition: left 0.3s;
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            overflow-y: auto;
+        }
+
+        nav.active {
+            left: 0;
+            top:0;
+        }
+
+        .nav-menu {
+            flex-direction: column;
+            gap: 0;
+            width: 100%;
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            width: 100%;
+            border-bottom: 1px solid #eee;
+        }
+
+        .nav-link {
+            padding: 15px 20px;
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .nav-link .arrow-icon {
+            margin-left: auto;
+        }
+
+        .dropdown, .mega-menu {
+            position: static;
+            transform: none;
+            width: 100%;
+            box-shadow: none;
+            border-radius: 0;
+            opacity: 1;
+            visibility: visible;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            padding: 0;
+            margin: 0;
+            background: #f8f9fa;
+        }
+
+        .nav-item.active .dropdown,
+        .nav-item.active .mega-menu {
+            max-height: 800px;
+            padding: 10px 0;
+        }
+        .nav-item.active .mega-menu {
+            transform: translateX(0%) translateY(0);
+        }
+    
+
+        .dropdown-item {
+            padding-left: 40px;
+            font-size: 14px;
+        }
+
+        .mega-menu-content {
+            grid-template-columns: 1fr;
+            gap: 20px;
+            padding: 0 20px;
+        }
+
+        .mega-column h3 {
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .mega-links a {
+            padding-left: 20px;
+        }
+
+        .mega-menu-banner {
+            grid-column: span 1;
+            margin: 10px 0;
+        }
+
+        .mobile-toggle {
+            display: block;
+        }
+
+        .header-actions {
+            flex: 0 0 auto;
+            gap: 15px;
+        }
+
+        .action-btn:not(.mobile-toggle) {
+            font-size: 16px;
+        }
+    }
+
+</style>
+    
+<header class="header-custom">
+    <div class="page-width">
+        <div class="header-container">
+
+            <a href="{{ routes.root_url }}" class="logo">
+                {% if settings.logo != blank %}
+                    <img src="{{ settings.logo | image_url: width: 150 }}" alt="{{ settings.logo.alt }}" width="150" height="150">
+                {% else %}
+                    <span class="h2">{{ shop.name }}</span>
+                {% endif %}
+            </a>
+            
+            <nav id="navMenu">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">Home</a>
+                    </li>
+                    <li class="nav-item" data-dropdown>
+                        <a href="javascript:void(0)" class="nav-link">
+                            Products {% render 'icon-arrow-down' %}
+                        </a>
+                        <div class="dropdown">
+                            <a href="#" class="dropdown-item">All Products</a>
+                            <a href="#" class="dropdown-item">New Arrivals</a>
+                            <a href="#" class="dropdown-item">Best Sellers</a>
+                            <a href="#" class="dropdown-item">On Sale</a>
+                            <a href="#" class="dropdown-item">Featured</a>
+                        </div>
+                    </li>
+                    <li class="nav-item" data-mega>
+                        <a href="javascript:void(0)" class="nav-link">
+                            Collections {% render 'icon-arrow-down' %}
+                        </a>
+                        <div class="mega-menu">
+                            <div class="mega-menu-content">
+                                <div class="mega-column">
+                                    <h3>Men's Fashion</h3>
+                                    <ul class="mega-links">
+                                        <li><a href="#">Shirts & Tops</a></li>
+                                        <li><a href="#">Pants & Jeans</a></li>
+                                        <li><a href="#">Jackets & Coats</a></li>
+                                        <li><a href="#">Activewear</a></li>
+                                        <li><a href="#">Accessories</a></li>
+                                    </ul>
+                                </div>
+                                <div class="mega-column">
+                                    <h3>Women's Fashion</h3>
+                                    <ul class="mega-links">
+                                        <li><a href="#">Dresses & Skirts</a></li>
+                                        <li><a href="#">Tops & Blouses</a></li>
+                                        <li><a href="#">Pants & Jeans</a></li>
+                                        <li><a href="#">Activewear</a></li>
+                                        <li><a href="#">Accessories</a></li>
+                                    </ul>
+                                </div>
+                                <div class="mega-column">
+                                    <h3>Footwear</h3>
+                                    <ul class="mega-links">
+                                        <li><a href="#">Sneakers</a></li>
+                                        <li><a href="#">Boots</a></li>
+                                        <li><a href="#">Sandals</a></li>
+                                        <li><a href="#">Formal Shoes</a></li>
+                                        <li><a href="#">Sports Shoes</a></li>
+                                    </ul>
+                                </div>
+                                <div class="mega-menu-banner">
+                                    <h3>Summer Sale</h3>
+                                    <p>Up to 50% off on selected items. Limited time offer!</p>
+                                    <button class="banner-btn">Shop Now</button>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">Contact</a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="header-actions">
+                <button class="action-btn" aria-label="Search">
+                    <i class="fas fa-search"></i>
+                </button>
+                <button class="action-btn" aria-label="User Account">
+                    <i class="fas fa-user"></i>
+                </button>
+                <button class="action-btn" aria-label="Shopping Cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count">3</span>
+                </button>
+                <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Mobile Overlay -->
+<div class="mobile-overlay" id="mobileOverlay"></div>
+    
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const mobileToggle = document.getElementById('mobileToggle');
+        const navMenu = document.getElementById('navMenu');
+        const mobileOverlay = document.getElementById('mobileOverlay');
+        const navItems = document.querySelectorAll('.nav-item');
+        let isMobile = window.innerWidth <= 768;
+        
+        // Update mobile state on resize
+        window.addEventListener('resize', function() {
+            isMobile = window.innerWidth <= 768;
+            if (!isMobile) {
+                // Reset mobile menu when switching to desktop
+                navMenu.classList.remove('active');
+                mobileOverlay.classList.remove('active');
+                mobileToggle.innerHTML = '<i class="fas fa-bars"></i>';
+            }
+        });
+        
+        // Mobile menu toggle
+        mobileToggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isActive = navMenu.classList.contains('active');
+            
+            if (isActive) {
+                closeMobileMenu();
+            } else {
+                openMobileMenu();
+            }
+        });
+        
+        // Close mobile menu when clicking overlay
+        mobileOverlay.addEventListener('click', function() {
+            closeMobileMenu();
+        });
+        
+        function openMobileMenu() {
+            navMenu.classList.add('active');
+            mobileOverlay.classList.add('active');
+            mobileToggle.innerHTML = '<i class="fas fa-times"></i>';
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeMobileMenu() {
+            navMenu.classList.remove('active');
+            mobileOverlay.classList.remove('active');
+            mobileToggle.innerHTML = '<i class="fas fa-bars"></i>';
+            document.body.style.overflow = '';
+        }
+        
+        // Dropdown and mega menu functionality
+        navItems.forEach(item => {
+            const link = item.querySelector('.nav-link');
+            const hasDropdown = item.hasAttribute('data-dropdown');
+            const hasMega = item.hasAttribute('data-mega');
+            
+            if (hasDropdown || hasMega) {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    console.log('Dropdown/Mega menu clicked:', item);
+                    
+                    // Toggle the current item
+                    const isActive = item.classList.contains('active');
+                    
+                    if (isMobile) {
+                        // On mobile, just toggle the current item
+                        item.classList.toggle('active');
+                        console.log('Mobile toggle - active:', item.classList.contains('active'));
+                    } else {
+                        // On desktop, close other items first
+                        navItems.forEach(otherItem => {
+                            if (otherItem !== item) {
+                                otherItem.classList.remove('active');
+                            }
+                        });
+                        // Then toggle current item
+                        item.classList.toggle('active');
+                        console.log('Desktop toggle - active:', item.classList.contains('active'));
+                    }
+                });
+                
+                // Handle dropdown/mega menu item clicks
+                const dropdownItems = item.querySelectorAll('.dropdown-item, .mega-links a');
+                dropdownItems.forEach(dropItem => {
+                    dropItem.addEventListener('click', function(e) {
+                        if (isMobile) {
+                            // On mobile, close the mobile menu after clicking
+                            setTimeout(() => {
+                                closeMobileMenu();
+                            }, 100);
+                        }
+                        // Allow normal navigation for dropdown items
+                    });
+                });
+            }
+        });
+        
+        // Close dropdowns when clicking outside (desktop only)
+        document.addEventListener('click', function(e) {
+            if (!isMobile && !e.target.closest('.nav-item') && !e.target.closest('.mobile-toggle')) {
+                navItems.forEach(item => {
+                    item.classList.remove('active');
+                });
+            }
+        });
+        
+        // Close dropdowns when pressing Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                navItems.forEach(item => {
+                    item.classList.remove('active');
+                });
+                if (isMobile) {
+                    closeMobileMenu();
+                }
+            }
+        });
+        
+        // Handle regular nav links on mobile
+        const regularLinks = document.querySelectorAll('.nav-item:not([data-dropdown]):not([data-mega]) .nav-link');
+        regularLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (isMobile) {
+                    // Close mobile menu when clicking regular links
+                    closeMobileMenu();
+                }
+            });
+        });
+        
+        // Prevent body scroll when mobile menu is open
+        navMenu.addEventListener('touchmove', function(e) {
+            if (isMobile && navMenu.classList.contains('active')) {
+                e.stopPropagation();
+            }
+        });
+    });
+</script>

@@ -1,0 +1,104 @@
+{% style %}
+  .template-custom-product__wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .template-custom-product__image img {
+    width: 100%;
+    height: auto;
+  }
+{% endstyle %}
+
+<section class="template-custom-product">
+  <div class="page-width">
+    <div class="template-custom-product__wrapper">
+      <div class="template-custom-product__image">
+        <img
+          src="{{ product.featured_image | image_url: width: 1000 }}"
+          alt="{{ product.featured_image.alt }}"
+          width="1000"
+          height="1000"
+        >
+      </div>
+      <div class="template-custom-product__item">
+        <h1>{{ product.title }}</h1>
+
+
+        {% form 'product', product, class: 'product-form' %}
+          <!-- 1) Product form area (put inside your existing product <form>) -->
+          <div class="custom-subscription" id="custom-subscription-{{ product.id }}">
+            <!-- One-time vs Subscribe toggle -->
+            <div class="cs-purchase-type">
+              <label>
+                <input type="radio" name="purchase_type_{{ product.id }}" value="one_time" checked>
+                One-time purchase
+              </label>
+              {% assign first_variant = product.selected_or_first_available_variant %}
+              {% if first_variant.selling_plan_allocations.size > 0 %}
+                <label>
+                  <input type="radio" name="purchase_type_{{ product.id }}" value="subscribe">
+                  Subscribe &amp; Save
+                </label>
+              {% endif %}
+            </div>
+
+            <!-- Container for subscription plan choices (shown only when Subscribe selected) -->
+            <div class="cs-subscribe-options" style="display:none;">
+              <label for="selling-plan-select-{{ product.id }}">Delivery frequency</label>
+              <select id="selling-plan-select-{{ product.id }}" name="selling_plan">
+                {% assign default_variant = product.selected_or_first_available_variant %}
+                {% for allocation in default_variant.selling_plan_allocations %}
+                  <option value="{{ allocation.selling_plan.id }}">
+                    {{ allocation.selling_plan.name }} — {{ allocation.price | money }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <!--
+            2) JSON used by JS to update options per-variant. We build a small map variant_id -> [{id,name,price_formatted}, ...]
+          -->
+          <script type="application/json" class="selling-plan-data-{{ product.id }}">
+             {{ product.selling_plan_groups | json }}
+          </script>
+          <input
+            type="hidden"
+            name="selling_plan"
+            value="{{ product.selected_or_first_available_variant.selling_plan_id }}"
+          >
+          <button type="submit">Add to Cart</button>
+        {% endform %}
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  document.querySelectorAll('input[name="purchase_option"]').forEach((input) => {
+    input.addEventListener('change', function () {
+      const form = this.closest('form');
+      const sellingPlanInput = form.querySelector('input[name="selling_plan"]');
+
+      if (this.value === 'onetime') {
+        if (sellingPlanInput) sellingPlanInput.remove();
+      } else {
+        if (!sellingPlanInput) {
+          const newInput = document.createElement('input');
+          newInput.type = 'hidden';
+          newInput.name = 'selling_plan';
+          newInput.value = this.value;
+          form.appendChild(newInput);
+        } else {
+          sellingPlanInput.value = this.value;
+        }
+      }
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Template Custom Product",
+  "settings": []
+}
+{% endschema %}
