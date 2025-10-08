@@ -2,6 +2,11 @@
     .header-custom {
         background-color: #fff;
         width: 100%;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1000;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     }
 
     .header-container {
@@ -14,6 +19,7 @@
     .logo {
         flex: 0 0 150px;
     }
+
     .logo img {
         height: auto;
     }
@@ -31,7 +37,7 @@
         margin-right: 8px;
         color: #3498db;
     }
-  
+
     /* Navigation */
     nav {
         flex: 1;
@@ -74,7 +80,6 @@
         display: inline-block;
     }
 
-    /* Rotate arrow when dropdown is active */
     .nav-item.active .nav-link .arrow-icon {
         transform: rotate(180deg);
     }
@@ -86,10 +91,12 @@
         justify-content: flex-end;
         gap: 20px;
     }
-    .header-actions svg{
+
+    .header-actions svg {
         width: 20px;
         height: 20px;
     }
+
     .action-btn {
         background: none;
         border: none;
@@ -158,23 +165,23 @@
         color: #3498db;
     }
 
-    /* Mega Menu */
+    /* ✅ Fixed, centered Mega Menu */
     .mega-menu {
-        position: absolute;
-        top: 100%;
+        position: fixed;
+        top: 100px;
         left: 50%;
         transform: translateX(-50%) translateY(10px);
         width: 90vw;
-        max-width: 1000px;
+        max-width: var(--page-width);
+        width: 100%;
         background: white;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
         border-radius: 12px;
         opacity: 0;
         visibility: hidden;
         transition: all 0.3s ease;
-        z-index: 1000;
+        z-index: 2000;
         padding: 30px;
-        margin-top: 10px;
         pointer-events: none;
     }
 
@@ -290,31 +297,27 @@
         opacity: 1;
         visibility: visible;
     }
+
     a.nav-link svg {
         width: 16px;
         margin-left: 5px;
         margin-top: 5px;
     }
+
     /* Responsive Styles */
     @media (max-width: 992px) {
         .mega-menu-content {
             grid-template-columns: repeat(2, 1fr);
         }
-        
+
         .mega-menu-banner {
             grid-column: span 2;
         }
     }
 
     @media (max-width: 768px) {
-
-
         .header-container {
             padding: 12px 0;
-        }
-
-        .logo {
-            flex: 0 0 auto;
         }
 
         .logo a {
@@ -323,14 +326,13 @@
 
         nav {
             position: fixed;
-            top: 70px;
+            top: 0;
             left: -100%;
             width: 80%;
             max-width: 320px;
-            height: 100vh ;
+            height: 100vh;
             background: white;
             flex-direction: column;
-            align-items: flex-start;
             padding: 0;
             transition: left 0.3s;
             box-shadow: 5px 0 15px rgba(0, 0, 0, 0.1);
@@ -340,7 +342,6 @@
 
         nav.active {
             left: 0;
-            top:0;
         }
 
         .nav-menu {
@@ -357,15 +358,28 @@
 
         .nav-link {
             padding: 15px 20px;
-            width: 100%;
             justify-content: space-between;
         }
 
-        .nav-link .arrow-icon {
-            margin-left: auto;
+        /* Mobile dropdown & mega menu fix */
+        .dropdown {
+            position: static;
+            box-shadow: none;
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+            pointer-events: auto;
+            background: #f8f9fa;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
         }
 
-        .dropdown, .mega-menu {
+        .nav-item.active .dropdown {
+            max-height: 400px;
+        }
+
+        .mega-menu {
             position: static;
             transform: none;
             width: 100%;
@@ -375,67 +389,23 @@
             visibility: visible;
             max-height: 0;
             overflow: hidden;
-            transition: max-height 0.3s ease;
-            padding: 0;
-            margin: 0;
+            transition: max-height 0.4s ease;
             background: #f8f9fa;
         }
 
-        .nav-item.active .dropdown,
         .nav-item.active .mega-menu {
-            max-height: 800px;
-            padding: 10px 0;
-        }
-        .nav-item.active .mega-menu {
-            transform: translateX(0%) translateY(0);
-        }
-    
-
-        .dropdown-item {
-            padding-left: 40px;
-            font-size: 14px;
-        }
-
-        .mega-menu-content {
-            grid-template-columns: 1fr;
-            gap: 20px;
-            padding: 0 20px;
-        }
-
-        .mega-column h3 {
-            font-size: 14px;
-            margin-top: 10px;
-        }
-
-        .mega-links a {
-            padding-left: 20px;
-        }
-
-        .mega-menu-banner {
-            grid-column: span 1;
-            margin: 10px 0;
+            max-height: 1000px;
         }
 
         .mobile-toggle {
             display: block;
         }
-
-        .header-actions {
-            flex: 0 0 auto;
-            gap: 15px;
-        }
-
-        .action-btn:not(.mobile-toggle) {
-            font-size: 16px;
-        }
     }
-
 </style>
-    
+
 <header class="header-custom">
     <div class="page-width">
         <div class="header-container">
-
             <a href="{{ routes.root_url }}" class="logo">
                 {% if settings.logo != blank %}
                     <img src="{{ settings.logo | image_url: width: 150 }}" alt="{{ settings.logo.alt }}" width="150" height="150">
@@ -443,235 +413,213 @@
                     <span class="h2">{{ shop.name }}</span>
                 {% endif %}
             </a>
-            
+
             <nav id="navMenu">
                 <ul class="nav-menu">
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">Home</a>
-                    </li>
-                    <li class="nav-item" data-dropdown>
+                  {% for link in section.settings.menu.links %}
+                    {% assign link_title = link.title %}
+                    {% assign matched_block = nil %}
+                    
+                    {% for block in section.blocks %}
+                      {% if block.settings.title == link_title %}
+                        {% assign matched_block = block %}
+                      {% endif %}
+                    {% endfor %}
+              
+                    {% if matched_block %}
+                      <!-- 🔹 Mega Menu Item -->
+                      <li class="nav-item" data-mega>
                         <a href="javascript:void(0)" class="nav-link">
-                            Products {% render 'icon-arrow-down' %}
+                          {{ link.title }} {% render 'icon-arrow-down' %}
+                        </a>
+              
+                        <div class="mega-menu">
+                          <div class="mega-menu-content">
+                            <!-- Left columns: dynamic from block menu -->
+                            {% if matched_block.settings.menu != blank %}
+                              {% assign block_menu = linklists[matched_block.settings.menu] %}
+                              {% if block_menu.links.size > 0 %}
+                                {% for child_link in block_menu.links %}
+                                  <div class="mega-column">
+                                    <h3>{{ child_link.title }}</h3>
+              
+                                    {% if child_link.links.size > 0 %}
+                                      <ul class="mega-links">
+                                        {% for sub_link in child_link.links %}
+                                          <li><a href="{{ sub_link.url }}">{{ sub_link.title }}</a></li>
+                                        {% endfor %}
+                                      </ul>
+                                    {% endif %}
+                                  </div>
+                                {% endfor %}
+                              {% endif %}
+                            {% endif %}
+              
+                            <!-- Banner section -->
+                            {% if matched_block.settings.image != blank %}
+                              <div class="mega-menu-banner">
+                                <h3>{{ matched_block.settings.title }}</h3>
+                                {% if matched_block.settings.caption != blank %}
+                                  <p>{{ matched_block.settings.caption }}</p>
+                                {% endif %}
+                                {% if matched_block.settings.link != blank %}
+                                  <a href="{{ matched_block.settings.link }}" class="banner-btn">Shop Now</a>
+                                {% endif %}
+                              </div>
+                            {% endif %}
+                          </div>
+                        </div>
+                      </li>
+                    {% elsif link.links.size > 0 %}
+                      <!-- 🔹 Regular Dropdown Item -->
+                      <li class="nav-item" data-dropdown>
+                        <a href="javascript:void(0)" class="nav-link">
+                          {{ link.title }} {% render 'icon-arrow-down' %}
                         </a>
                         <div class="dropdown">
-                            <a href="#" class="dropdown-item">All Products</a>
-                            <a href="#" class="dropdown-item">New Arrivals</a>
-                            <a href="#" class="dropdown-item">Best Sellers</a>
-                            <a href="#" class="dropdown-item">On Sale</a>
-                            <a href="#" class="dropdown-item">Featured</a>
+                          {% for child in link.links %}
+                            <a href="{{ child.url }}" class="dropdown-item">{{ child.title }}</a>
+                          {% endfor %}
                         </div>
-                    </li>
-                    <li class="nav-item" data-mega>
-                        <a href="javascript:void(0)" class="nav-link">
-                            Collections {% render 'icon-arrow-down' %}
-                        </a>
-                        <div class="mega-menu">
-                            <div class="mega-menu-content">
-                                <div class="mega-column">
-                                    <h3>Men's Fashion</h3>
-                                    <ul class="mega-links">
-                                        <li><a href="#">Shirts & Tops</a></li>
-                                        <li><a href="#">Pants & Jeans</a></li>
-                                        <li><a href="#">Jackets & Coats</a></li>
-                                        <li><a href="#">Activewear</a></li>
-                                        <li><a href="#">Accessories</a></li>
-                                    </ul>
-                                </div>
-                                <div class="mega-column">
-                                    <h3>Women's Fashion</h3>
-                                    <ul class="mega-links">
-                                        <li><a href="#">Dresses & Skirts</a></li>
-                                        <li><a href="#">Tops & Blouses</a></li>
-                                        <li><a href="#">Pants & Jeans</a></li>
-                                        <li><a href="#">Activewear</a></li>
-                                        <li><a href="#">Accessories</a></li>
-                                    </ul>
-                                </div>
-                                <div class="mega-column">
-                                    <h3>Footwear</h3>
-                                    <ul class="mega-links">
-                                        <li><a href="#">Sneakers</a></li>
-                                        <li><a href="#">Boots</a></li>
-                                        <li><a href="#">Sandals</a></li>
-                                        <li><a href="#">Formal Shoes</a></li>
-                                        <li><a href="#">Sports Shoes</a></li>
-                                    </ul>
-                                </div>
-                                <div class="mega-menu-banner">
-                                    <h3>Summer Sale</h3>
-                                    <p>Up to 50% off on selected items. Limited time offer!</p>
-                                    <button class="banner-btn">Shop Now</button>
-                                </div>
-                            </div>
-                        </div>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">About</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">Contact</a>
-                    </li>
+                      </li>
+                    {% else %}
+                      <!-- 🔹 Simple Menu Item -->
+                      <li class="nav-item">
+                        <a href="{{ link.url }}" class="nav-link">{{ link.title }}</a>
+                      </li>
+                    {% endif %}
+                  {% endfor %}
                 </ul>
-            </nav>
-            
+              </nav>
+              
+
             <div class="header-actions">
-                <button class="action-btn" aria-label="Search">
-                    {% render 'icon-search' %}
-                </button>
-                <button class="action-btn" aria-label="User Account">
-                    {% render 'icon-user' %}
-                </button>
-                <button class="action-btn" aria-label="Shopping Cart">
+                <button class="action-btn">{% render 'icon-search' %}</button>
+                <button class="action-btn">{% render 'icon-user' %}</button>
+                <button class="action-btn">
                     {% render 'icon-bag' %}
                     <span class="cart-count">3</span>
                 </button>
-                <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
-                    {% render 'icon-hamburger' %}
-                </button>
+                <button class="mobile-toggle" id="mobileToggle">{% render 'icon-hamburger' %}</button>
             </div>
         </div>
     </div>
 </header>
 
-<!-- Mobile Overlay -->
 <div class="mobile-overlay" id="mobileOverlay"></div>
-    
+
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const mobileToggle = document.getElementById('mobileToggle');
-        const navMenu = document.getElementById('navMenu');
-        const mobileOverlay = document.getElementById('mobileOverlay');
-        const navItems = document.querySelectorAll('.nav-item');
-        let isMobile = window.innerWidth <= 768;
-        
-        // Update mobile state on resize
-        window.addEventListener('resize', function() {
-            isMobile = window.innerWidth <= 768;
-            if (!isMobile) {
-                // Reset mobile menu when switching to desktop
-                navMenu.classList.remove('active');
-                mobileOverlay.classList.remove('active');
-                mobileToggle.innerHTML = '<i class="fas fa-bars"></i>';
-            }
-        });
-        
-        // Mobile menu toggle
-        mobileToggle.addEventListener('click', function(e) {
-            e.stopPropagation();
-            const isActive = navMenu.classList.contains('active');
-            
-            if (isActive) {
-                closeMobileMenu();
-            } else {
-                openMobileMenu();
-            }
-        });
-        
-        // Close mobile menu when clicking overlay
-        mobileOverlay.addEventListener('click', function() {
-            closeMobileMenu();
-        });
-        
-        function openMobileMenu() {
-            navMenu.classList.add('active');
-            mobileOverlay.classList.add('active');
-            mobileToggle.innerHTML = '<i class="fas fa-times"></i>';
-            document.body.style.overflow = 'hidden';
-        }
-        
-        function closeMobileMenu() {
-            navMenu.classList.remove('active');
-            mobileOverlay.classList.remove('active');
-            mobileToggle.innerHTML = '<i class="fas fa-bars"></i>';
-            document.body.style.overflow = '';
-        }
-        
-        // Dropdown and mega menu functionality
-        navItems.forEach(item => {
-            const link = item.querySelector('.nav-link');
-            const hasDropdown = item.hasAttribute('data-dropdown');
-            const hasMega = item.hasAttribute('data-mega');
-            
-            if (hasDropdown || hasMega) {
-                link.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    
-                    console.log('Dropdown/Mega menu clicked:', item);
-                    
-                    // Toggle the current item
-                    const isActive = item.classList.contains('active');
-                    
-                    if (isMobile) {
-                        // On mobile, just toggle the current item
-                        item.classList.toggle('active');
-                        console.log('Mobile toggle - active:', item.classList.contains('active'));
-                    } else {
-                        // On desktop, close other items first
-                        navItems.forEach(otherItem => {
-                            if (otherItem !== item) {
-                                otherItem.classList.remove('active');
-                            }
-                        });
-                        // Then toggle current item
-                        item.classList.toggle('active');
-                        console.log('Desktop toggle - active:', item.classList.contains('active'));
-                    }
-                });
-                
-                // Handle dropdown/mega menu item clicks
-                const dropdownItems = item.querySelectorAll('.dropdown-item, .mega-links a');
-                dropdownItems.forEach(dropItem => {
-                    dropItem.addEventListener('click', function(e) {
-                        if (isMobile) {
-                            // On mobile, close the mobile menu after clicking
-                            setTimeout(() => {
-                                closeMobileMenu();
-                            }, 100);
-                        }
-                        // Allow normal navigation for dropdown items
-                    });
-                });
-            }
-        });
-        
-        // Close dropdowns when clicking outside (desktop only)
-        document.addEventListener('click', function(e) {
-            if (!isMobile && !e.target.closest('.nav-item') && !e.target.closest('.mobile-toggle')) {
-                navItems.forEach(item => {
-                    item.classList.remove('active');
-                });
-            }
-        });
-        
-        // Close dropdowns when pressing Escape key
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                navItems.forEach(item => {
-                    item.classList.remove('active');
-                });
-                if (isMobile) {
-                    closeMobileMenu();
-                }
-            }
-        });
-        
-        // Handle regular nav links on mobile
-        const regularLinks = document.querySelectorAll('.nav-item:not([data-dropdown]):not([data-mega]) .nav-link');
-        regularLinks.forEach(link => {
-            link.addEventListener('click', function(e) {
-                if (isMobile) {
-                    // Close mobile menu when clicking regular links
-                    closeMobileMenu();
-                }
-            });
-        });
-        
-        // Prevent body scroll when mobile menu is open
-        navMenu.addEventListener('touchmove', function(e) {
-            if (isMobile && navMenu.classList.contains('active')) {
-                e.stopPropagation();
-            }
-        });
+document.addEventListener('DOMContentLoaded', () => {
+  const mobileToggle = document.getElementById('mobileToggle');
+  const navMenu = document.getElementById('navMenu');
+  const mobileOverlay = document.getElementById('mobileOverlay');
+  const navItems = document.querySelectorAll('.nav-item');
+  const header = document.querySelector('.header-custom');
+  let isMobile = window.innerWidth <= 768;
+
+  function updateMegaMenuTop() {
+    const headerHeight = header.offsetHeight;
+    document.querySelectorAll('.mega-menu').forEach(menu => {
+      menu.style.top = `${headerHeight}px`;
     });
+  }
+  updateMegaMenuTop();
+  window.addEventListener('resize', updateMegaMenuTop);
+
+  mobileToggle.addEventListener('click', e => {
+    e.stopPropagation();
+    navMenu.classList.toggle('active');
+    mobileOverlay.classList.toggle('active');
+    document.body.style.overflow = navMenu.classList.contains('active') ? 'hidden' : '';
+  });
+
+  mobileOverlay.addEventListener('click', () => {
+    navMenu.classList.remove('active');
+    mobileOverlay.classList.remove('active');
+    document.body.style.overflow = '';
+  });
+
+  navItems.forEach(item => {
+    const link = item.querySelector('.nav-link');
+    const hasDropdown = item.hasAttribute('data-dropdown') || item.hasAttribute('data-mega');
+    if (hasDropdown && link) {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (isMobile) {
+          const isActive = item.classList.contains('active');
+          navItems.forEach(i => i.classList.remove('active'));
+          if (!isActive) item.classList.add('active');
+        } else {
+          navItems.forEach(i => i !== item && i.classList.remove('active'));
+          item.classList.toggle('active');
+        }
+      });
+    }
+  });
+
+  document.addEventListener('click', e => {
+    if (!isMobile && !e.target.closest('.nav-item')) {
+      navItems.forEach(item => item.classList.remove('active'));
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    const wasMobile = isMobile;
+    isMobile = window.innerWidth <= 768;
+    if (!isMobile && wasMobile) {
+      navMenu.classList.remove('active');
+      mobileOverlay.classList.remove('active');
+      document.body.style.overflow = '';
+      navItems.forEach(item => item.classList.remove('active'));
+    }
+  });
+});
 </script>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "Mega Menu",
+      "type": "mega_menu",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Caption"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
