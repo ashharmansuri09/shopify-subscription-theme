@@ -2,11 +2,172 @@
   .template-custom-product__wrapper {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    align-items: start;
   }
+  .template-custom-product__image {
+    border: 1px solid lightgray;
+}
   .template-custom-product__image img {
     width: 100%;
     height: auto;
+    border-radius: 10px;
   }
+  .template-custom-product__item {
+     padding-left:3rem;
+  }
+
+  .template-custom-product__item h1 {
+    margin-bottom: 1rem;
+  }
+  span.template-custom-product_price_value {
+    font-size: 20px;
+    font-weight: 600;
+    color: #3498db;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .template-custom-product_price {
+    margin-bottom: 1.5rem;
+    font-size: 1.2rem;
+  }
+  .custom-product_compare_at_price {
+    text-decoration: line-through;
+    color: #888;
+    font-size: 16px;
+    margin-left: 8px;
+  }
+  .purchase_title {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  fieldset.selling-plan-container {
+    border: 1px solid black;
+    border-radius: 10px;
+    padding:0;
+}
+  .subscription-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.radio-container {
+    padding: 15px;
+}
+ .radio-container-subscribe,
+ .radio-container-one-time {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: space-between;
+ }
+  select.purchase_frequency {
+    margin-top: 0.5rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    background: #fff;
+  }
+
+  span.custom-product_price_value {
+    font-weight: 600;
+    text-align: right;
+  }
+  span.custom-product_save_amount {
+    display: block;
+    color: green;
+    font-size: 12px;
+  }
+  label.template-radio-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 1px;
+    font-size: 14px;
+}
+.radio-container.radio-container-one-time {
+    border-top: 1px solid #000;
+}
+  .radio-container input[type='radio'] {
+    display: none;
+  }
+  .radio-container input[type='radio'] + span.template-radio-checkmark {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #3498db;
+    position: relative;
+  }
+  .radio-container input[type='radio']:checked + span.template-radio-checkmark::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #3498db;
+  }
+  span.custom-product_one_price_value {
+    font-weight: 600;
+}
+  button.btn.product_add_to_cart_button {
+    background: #000;
+    border: none;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    text-transform: uppercase;
+    max-width: 370px;
+    width: 100%;
+    padding: 13px 10px;
+    margin-top: 10px;
+    cursor: pointer;
+  }
+  span.custom-product_temp_save_amount {
+    font-size: 12px;
+    background: green;
+    color: white;
+    padding: 5px;
+    border-radius: 2px;
+}
+label.frequency-label {
+    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 600;
+}
+.subscription-text ul {
+    padding: 0;
+    list-style-type: none;
+}
+.subscription-text ul li {
+    font-size: 13px;
+    margin-bottom: 5px;
+    position: relative;
+    &::before {
+        content: '';
+        background-image: url('https://cdn.shopify.com/s/files/1/0763/7083/7726/files/list-style-image.svg?v=1759921196');
+        background-size: contain;
+        background-repeat: no-repeat;
+        position: absolute;
+        left: -20px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 15px;
+        height: 15px;
+    }
+}
+.subscription-text{
+  padding-left: 40px;
+}
+.subscription-text ul {
+    padding: 0;
+    list-style-type: none;
+}
 {% endstyle %}
 
 <section class="template-custom-product">
@@ -20,80 +181,188 @@
           height="1000"
         >
       </div>
+
       <div class="template-custom-product__item">
         <h1>{{ product.title }}</h1>
 
-
-        {% form 'product', product, class: 'product-form' %}
-          <!-- 1) Product form area (put inside your existing product <form>) -->
-          <div class="custom-subscription" id="custom-subscription-{{ product.id }}">
-            <!-- One-time vs Subscribe toggle -->
-            <div class="cs-purchase-type">
-              <label>
-                <input type="radio" name="purchase_type_{{ product.id }}" value="one_time" checked>
-                One-time purchase
-              </label>
-              {% assign first_variant = product.selected_or_first_available_variant %}
-              {% if first_variant.selling_plan_allocations.size > 0 %}
-                <label>
-                  <input type="radio" name="purchase_type_{{ product.id }}" value="subscribe">
-                  Subscribe &amp; Save
-                </label>
+        <custom-subscription-plan>
+          <div class="template-custom-product_price">
+            <span class="template-custom-product_price_value">
+              {{ product.price | money }}
+              {% if product.compare_at_price > product.price %}
+                <span class="custom-product_compare_at_price">
+                  {{ product.compare_at_price | money }}
+                </span>
               {% endif %}
-            </div>
-
-            <!-- Container for subscription plan choices (shown only when Subscribe selected) -->
-            <div class="cs-subscribe-options" style="display:none;">
-              <label for="selling-plan-select-{{ product.id }}">Delivery frequency</label>
-              <select id="selling-plan-select-{{ product.id }}" name="selling_plan">
-                {% assign default_variant = product.selected_or_first_available_variant %}
-                {% for allocation in default_variant.selling_plan_allocations %}
-                  <option value="{{ allocation.selling_plan.id }}">
-                    {{ allocation.selling_plan.name }} — {{ allocation.price | money }}
-                  </option>
-                {% endfor %}
-              </select>
-            </div>
+            </span>
           </div>
 
-          <!--
-            2) JSON used by JS to update options per-variant. We build a small map variant_id -> [{id,name,price_formatted}, ...]
-          -->
-          <script type="application/json" class="selling-plan-data-{{ product.id }}">
-             {{ product.selling_plan_groups | json }}
-          </script>
-          <input
-            type="hidden"
-            name="selling_plan"
-            value="{{ product.selected_or_first_available_variant.selling_plan_id }}"
-          >
-          <button type="submit">Add to Cart</button>
+          {% if product.selling_plan_groups.size > 0 %}
+            {% assign discount_percentage = 0 %}
+            {% assign group = product.selling_plan_groups.first %}
+            {% for plan in group.selling_plans %}
+              {% assign plan_name = plan.name | replace: ' - ', ' ' %}
+              {% assign plan_id = plan.id %}
+            {% endfor %}
+
+            {% assign plan = group.selling_plans.first %}
+
+            {% if plan.price_adjustments.size > 0 %}
+              {% assign adjustment = plan.price_adjustments.first %}
+              {% if adjustment.value_type == 'percentage' %}
+                {% assign discount_percentage = adjustment.value %}
+              {% endif %}
+            {% endif %}
+
+            {% assign discount_percentage = discount_percentage | default: 0 | plus: 0 %}
+            {% assign product_price = product.price %}
+            {% assign discount_amount = product_price | times: discount_percentage | divided_by: 100 %}
+            {% assign subscribe_price = product_price | minus: discount_amount %}
+
+            <div class="purchase_title">Purchase Options</div>
+            <fieldset class="selling-plan-container">
+              <div class="subscription-container" data-product-id="{{ product.id }}">
+                <!-- Subscribe and save -->
+                <div class="radio-container">
+                  <div class="radio-container-subscribe">
+                    <label for="subscribe" class="template-radio-label">
+                      <input
+                        type="radio"
+                        id="subscribe"
+                        name="purchase_option"
+                        value="subscribe"
+                      >
+                      <span class="template-radio-checkmark"></span>
+                      Subscribe & Save ({{ discount_percentage }}%)</label
+                    >
+                    <span class="custom-product_price_value" data-discount-amount="{{ discount_amount | money }}" data-regular-price="{{ product.price | money }}">
+                      <span class="custom-product_price_value_value">{{ subscribe_price | money }}</span>
+                      <span class="custom-product_save_amount"> Saved {{ discount_amount | money }} </span>
+                    </span>
+                  </div>
+                  <div class="subscription-text">
+                     <ul>
+                        <li>Autoship orders ship free)</li>
+                        <li>Change your delivery schedule, pause, or cancel anytime</li>
+                        <li>60-day satisfaction guarantee</li>
+                     </ul>
+                      <!-- Frequency dropdown -->
+                    <div class="frequency-container">
+                      <label for="frequency" class="frequency-label">Delivery every:</label>
+                      <select id="frequency" class="purchase_frequency" name="selling_plan">
+                        <option value="{{ plan_id }}">{{ plan_name }}</option>
+                      </select>
+                    </div>
+                  </div>
+              
+                </div>
+
+               
+
+                <!-- Hidden selling plan input for cart -->
+                <input type="hidden" name="selling_plan" id="selected_selling_plan" value="">
+
+                <!-- One-time purchase -->
+                <div class="radio-container radio-container-one-time">
+                  <div class="radio-container-one-time">
+                  <label for="one_time" class="template-radio-label">
+                    <input
+                      type="radio"
+                      id="one_time"
+                      name="purchase_option"
+                      value="one_time"
+                      checked
+                    >
+                    <span class="template-radio-checkmark"></span>
+                    One-time purchase</label
+                  >
+                  <span class="custom-product_one_price_value">
+                    {{ product.selected_or_first_available_variant.price | money }}
+                  </span>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+          {% endif %}
+        </custom-subscription-plan>
+
+        <!-- Add to Cart Form -->
+        {% form 'product', product, class: 'form' %}
+          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+          <input type="hidden" name="selling_plan" id="final_selling_plan">
+          <button type="submit" class="btn product_add_to_cart_button">Add to Cart</button>
         {% endform %}
       </div>
     </div>
   </div>
 </section>
-<script>
-  document.querySelectorAll('input[name="purchase_option"]').forEach((input) => {
-    input.addEventListener('change', function () {
-      const form = this.closest('form');
-      const sellingPlanInput = form.querySelector('input[name="selling_plan"]');
 
-      if (this.value === 'onetime') {
-        if (sellingPlanInput) sellingPlanInput.remove();
-      } else {
-        if (!sellingPlanInput) {
-          const newInput = document.createElement('input');
-          newInput.type = 'hidden';
-          newInput.name = 'selling_plan';
-          newInput.value = this.value;
-          form.appendChild(newInput);
-        } else {
-          sellingPlanInput.value = this.value;
+<script>
+  class CustomSubscriptionPlan extends HTMLElement {
+    constructor() {
+      super();
+    }
+
+    connectedCallback() {
+      const radios = this.querySelectorAll('input[name="purchase_option"]');
+      const select = this.querySelector('#frequency');
+      const hiddenSellingPlanInput = this.querySelector('#selected_selling_plan');
+      const addToCartHiddenInput = document.querySelector('#final_selling_plan');
+      const addToCartButton = document.querySelector('.product_add_to_cart_button');
+      const SubscriptionPrice = this.querySelector('.custom-product_price_value_value');
+      const SaveAmount = this.querySelector('.custom-product_save_amount');
+      const mainPriceReplace = document.querySelector('.template-custom-product_price_value');
+      const oneTimePrice = this.querySelector('.custom-product_one_price_value');
+      const priceEl = this.querySelector('.custom-product_price_value');
+      const discountAmount = priceEl.dataset.discountAmount;
+      const regularPrice = priceEl.dataset.regularPrice;
+
+      console.log(discountAmount, regularPrice);
+
+      // Function to sync the selected selling plan
+      const updateSellingPlan = (value) => {
+        hiddenSellingPlanInput.value = value;
+        if (addToCartHiddenInput) addToCartHiddenInput.value = value;
+      };
+
+      radios.forEach((radio) => {
+        radio.addEventListener('change', () => {
+          if (radio.value === 'subscribe') {
+            // ✅ Subscription selected — add selling plan
+            addToCartButton.textContent = 'Add Subscription to Cart';
+            mainPriceReplace.textContent = SubscriptionPrice.textContent;
+            // add regular price to the main price
+            const tempPrice = document.createElement('span');
+            tempPrice.textContent = regularPrice;
+            tempPrice.classList.add('custom-product_compare_at_price');
+            mainPriceReplace.appendChild(tempPrice);
+            // add discount amount to the main price
+            const tempDiscountAmount = document.createElement('span');
+            tempDiscountAmount.textContent = discountAmount;
+            tempDiscountAmount.innerHTML = `Saved ${discountAmount}`;
+            tempDiscountAmount.classList.add('custom-product_temp_save_amount');
+            mainPriceReplace.appendChild(tempDiscountAmount);
+            const selectedPlan = select.value;
+            updateSellingPlan(selectedPlan);
+          } else if (radio.value === 'one_time') {
+            // ✅ One-time selected — remove selling plan completely
+            addToCartButton.textContent = 'Add to Cart';
+            mainPriceReplace.textContent = oneTimePrice.textContent;
+            updateSellingPlan('');
+          }
+        });
+      });
+
+      // ✅ Keep synced if subscription frequency is changed
+      select.addEventListener('change', () => {
+        const activeRadio = this.querySelector('input[name="purchase_option"]:checked');
+        if (activeRadio && activeRadio.value === 'subscribe') {
+          updateSellingPlan(select.value);
         }
-      }
-    });
-  });
+      });
+    }
+  }
+  customElements.define('custom-subscription-plan', CustomSubscriptionPlan);
 </script>
 
 {% schema %}

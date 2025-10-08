@@ -86,7 +86,10 @@
         justify-content: flex-end;
         gap: 20px;
     }
-
+    .header-actions svg{
+        width: 20px;
+        height: 20px;
+    }
     .action-btn {
         background: none;
         border: none;
@@ -513,17 +516,17 @@
             
             <div class="header-actions">
                 <button class="action-btn" aria-label="Search">
-                    <i class="fas fa-search"></i>
+                    {% render 'icon-search' %}
                 </button>
                 <button class="action-btn" aria-label="User Account">
-                    <i class="fas fa-user"></i>
+                    {% render 'icon-user' %}
                 </button>
                 <button class="action-btn" aria-label="Shopping Cart">
-                    <i class="fas fa-shopping-cart"></i>
+                    {% render 'icon-bag' %}
                     <span class="cart-count">3</span>
                 </button>
                 <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
-                    <i class="fas fa-bars"></i>
+                    {% render 'icon-hamburger' %}
                 </button>
             </div>
         </div>
